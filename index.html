@@ -62,7 +62,9 @@ html.lenis,html.lenis body{height:auto}
 .split .c{display:inline-block}
 
 /* ============ Stage layers ============ */
-.field{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+/* Keep fixed artwork the same size while mobile browser controls slide in and out. */
+.field,.bd{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+.field{z-index:1}
 main{position:relative;z-index:3;overflow-x:clip}
 
 /* ============ Type scale ============ */
@@ -401,7 +403,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 }
 
 /* ============ Fixed backdrops (night sky, pool) ============ */
-.bd{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+.bd{z-index:0;display:none}
 .motion .bd{display:block}
 .bd__sky,.bd__water{position:absolute;inset:0;opacity:0}
 .bd__sky::after,.bd__water::after{content:"";position:absolute;inset:0;
@@ -507,7 +509,8 @@ main{position:relative;z-index:3;overflow-x:clip}
 .browser__view{position:relative;aspect-ratio:1600/855;overflow-y:auto;overscroll-behavior:contain;background:#F4F4F2}
 .browser__strip img{display:block;width:100%;height:auto}
 .browser__cap{padding:9px 14px;font-size:12px;color:rgba(0,0,0,.5);background:#E2E2DE;font-variant-numeric:tabular-nums;display:none}
-.motion .browser__view{overflow:hidden}
+/* The animated preview follows page scroll, so swipes must reach the page. */
+.motion .browser__view{overflow:hidden;overscroll-behavior:auto}
 .motion .browser__cap{display:block}
 .beyond--swim .stage::before{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(70% 60% at 18% 78%,rgba(0,22,30,.55),transparent 70%)}
@@ -1241,9 +1244,26 @@ main{position:relative;z-index:3;overflow-x:clip}
   const mq = (q) => window.matchMedia(q);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-  const blur = (px) => (lowPower ? 'blur(0px)' : `blur(${px}px)`);
+  const touch = mq('(pointer: coarse)').matches;
+  // Follow the finger immediately on touch, retaining eased scrubbing on desktop.
+  const scrub = (delay) => touch ? true : delay;
+  const blur = (px) => (touch || lowPower ? 'none' : `blur(${px}px)`);
   const fmt = (v, dec) => dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US');
   let lenis = null;
+
+  // Resizing a canvas clears it. Only rebuild when its CSS box actually changes.
+  function watchCanvas(canvas, resize) {
+    let width = 0, height = 0;
+    const update = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h || (w === width && h === height)) return;
+      width = w; height = h;
+      resize(w, h);
+    };
+    update();
+    if (window.ResizeObserver) new ResizeObserver(update).observe(canvas);
+    else window.addEventListener('resize', update, { passive: true });
+  }
 
   /* ---------------- Text splitting (screen-reader safe) ---------------- */
   function split(el, mode) {
@@ -1419,8 +1439,8 @@ main{position:relative;z-index:3;overflow-x:clip}
       if (still) draw();
     }
 
-    function resize() {
-      W = window.innerWidth; H = window.innerHeight;
+    function resize(width, height) {
+      W = width; H = height;
       DPR = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.75);
       canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1545,8 +1565,7 @@ main{position:relative;z-index:3;overflow-x:clip}
 
     function start(isStill) {
       seed(); started = true;
-      readColors(); resize();
-      window.addEventListener('resize', resize, { passive: true });
+      readColors(); watchCanvas(canvas, resize);
       if (mq('(pointer: fine)').matches) {
         window.addEventListener('pointermove', (ev) => {
           pointer.tx = ev.clientX / W - 0.5; pointer.ty = ev.clientY / H - 0.5;
@@ -1568,8 +1587,8 @@ main{position:relative;z-index:3;overflow-x:clip}
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); };
     function prep(cv) {
-      const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr);
       return cv.getContext('2d');
     }
     function shade(ctx, cx, cy, R, warm) {
@@ -1581,11 +1600,11 @@ main{position:relative;z-index:3;overflow-x:clip}
       lin.addColorStop(0.7, 'rgba(0,0,0,0.72)'); lin.addColorStop(1, 'rgba(0,0,0,0.96)');
       ctx.fillStyle = lin; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
     }
-    function milky() {
+    function milky(width, height) {
       const cv = $('.bd__milky');
       if (!cv) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      const w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+      const w = Math.round(width * dpr), h = Math.round(height * dpr);
       cv.width = w; cv.height = h;
       const ctx = cv.getContext('2d');
       seed = 99;
@@ -1684,12 +1703,12 @@ main{position:relative;z-index:3;overflow-x:clip}
       shade(ctx, c, c, R, '255,232,214');
       ctx.restore();
     }
-    let timer = 0;
     function init() {
-      giant(); small();
-      window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { giant(); small(); if (root.classList.contains('motion')) milky(); }, 220); }, { passive: true });
+      watchCanvas($('.planet--giant'), giant);
+      watchCanvas($('.planet--small'), small);
+      watchCanvas($('.bd__milky'), milky);
     }
-    return { init, milky };
+    return { init };
   })();
 
   /* ---------------- Pool: WebGL caustics, rendered only while visible ---------------- */
@@ -1748,13 +1767,12 @@ void main(){
       const loc = gl.getAttribLocation(pr, 'p');
       gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       uRes = gl.getUniformLocation(pr, 'uRes'); uTime = gl.getUniformLocation(pr, 'uTime');
-      ok = true; resize();
-      window.addEventListener('resize', resize, { passive: true });
+      ok = true; watchCanvas(cv, resize);
     }
-    function resize() {
+    function resize(width, height) {
       if (!ok) return;
       const k = lowPower ? 0.35 : 0.5;
-      cv.width = Math.max(2, Math.round(window.innerWidth * k)); cv.height = Math.max(2, Math.round(window.innerHeight * k));
+      cv.width = Math.max(2, Math.round(width * k)); cv.height = Math.max(2, Math.round(height * k));
       gl.viewport(0, 0, cv.width, cv.height); draw();
     }
     function draw() { gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uTime, (performance.now() - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); }
@@ -1799,10 +1817,9 @@ void main(){
       fam = getComputedStyle(document.body).fontFamily || fam;
       draw();
     }
-    function resize() {
-      if (!cv) return;
-      const rc = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = rc.width; H = rc.height;
+    function resize(width, height) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = width; H = height;
       cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       draw();
@@ -1912,17 +1929,15 @@ void main(){
         }
       }
     }
-    let timer = 0;
     function init() {
       cv = $('.lab__canvas');
       if (!cv) return;
       ctx = cv.getContext('2d');
-      build(); readColors(); resize();
-      window.addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(resize, 150); }, { passive: true });
+      build(); readColors(); watchCanvas(cv, resize);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(readColors);
     }
     function set(v) { p = v; draw(); }
-    return { init, set, resize };
+    return { init, set };
   })();
 
   /* ---------------- Scrolling helpers ---------------- */
@@ -2129,12 +2144,12 @@ void main(){
     if (!introPlayed) {
       introPlayed = true;
       gsap.timeline({ delay: 0.25, onComplete: () => gsap.set(chars, { clearProps: 'filter' }) })
-        .fromTo(chars, { yPercent: 118, opacity: 0, filter: blur(12) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1.3, ease: 'expo.out', stagger: 0.018 })
-        .fromTo($('.hero__lede', sec), { y: 24, opacity: 0, filter: blur(8) }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out' }, '-=0.9')
+        .fromTo(chars, { yPercent: 118, opacity: 0, filter: blur(12) }, { yPercent: 0, opacity: 1, filter: blur(0), duration: 1.3, ease: 'expo.out', stagger: 0.018 })
+        .fromTo($('.hero__lede', sec), { y: 24, opacity: 0, filter: blur(8) }, { y: 0, opacity: 1, filter: blur(0), duration: 1.1, ease: 'expo.out' }, '-=0.9')
         .fromTo($$('.hero__foot > *', sec), { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.12, ease: 'power2.out' }, '-=0.7');
     }
-    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-      .fromTo($('.hero__content', sec), { yPercent: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }, { yPercent: -12, scale: 0.9, opacity: 0, filter: blur(16), ease: 'power1.in', duration: 1 }, 0)
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6) } })
+      .fromTo($('.hero__content', sec), { yPercent: 0, scale: 1, opacity: 1, filter: blur(0) }, { yPercent: -12, scale: 0.9, opacity: 0, filter: blur(16), ease: 'power1.in', duration: 1 }, 0)
       .fromTo($('.hero__foot', sec), { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.4 }, 0);
   }
 
@@ -2146,16 +2161,16 @@ void main(){
     const facts = $$('.facts > div', sec);
     const portrait = $('.portrait', sec), portraitImg = $('.portrait img', sec);
     if (lg) {
-      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-        .fromTo(name, { backgroundPosition: '100% 0%', scale: 1.05, filter: blur(5) }, { backgroundPosition: '0% 0%', scale: 1, filter: 'blur(0px)', duration: 1, ease: 'power2.inOut', transformOrigin: '0% 50%' }, 0)
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6) } })
+        .fromTo(name, { backgroundPosition: '100% 0%', scale: 1.05, filter: blur(5) }, { backgroundPosition: '0% 0%', scale: 1, filter: blur(0), duration: 1, ease: 'power2.inOut', transformOrigin: '0% 50%' }, 0)
         .fromTo(portrait, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power3.inOut' }, 0.25)
         .fromTo(portraitImg, { scale: 1.25 }, { scale: 1, duration: 0.9, ease: 'power2.out' }, 0.25)
         .fromTo(words, { opacity: 0.12 }, { opacity: 1, duration: 0.25, stagger: 0.035, ease: 'none' }, 0.75)
         .fromTo(facts, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.1, ease: 'power2.out' }, '>-0.1')
         .to({}, { duration: 0.5 });
     } else {
-      gsap.fromTo(name, { backgroundPosition: '100% 0%' }, { backgroundPosition: '0% 0%', ease: 'none', scrollTrigger: { trigger: name, start: 'top 85%', end: 'bottom 40%', scrub: 0.5 } });
-      gsap.fromTo(words, { opacity: 0.12 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: text, start: 'top 80%', end: 'bottom 55%', scrub: 0.5 } });
+      gsap.fromTo(name, { backgroundPosition: '100% 0%' }, { backgroundPosition: '0% 0%', ease: 'none', scrollTrigger: { trigger: name, start: 'top 85%', end: 'bottom 40%', scrub: scrub(0.5) } });
+      gsap.fromTo(words, { opacity: 0.12 }, { opacity: 1, stagger: 0.05, ease: 'none', scrollTrigger: { trigger: text, start: 'top 80%', end: 'bottom 55%', scrub: scrub(0.5) } });
       gsap.fromTo(facts, { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, ease: 'power2.out', scrollTrigger: { trigger: $('.facts', sec), start: 'top 90%' } });
       gsap.fromTo(portrait, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut', scrollTrigger: { trigger: portrait, start: 'top 88%' } });
     }
@@ -2167,24 +2182,24 @@ void main(){
     const nodes = $$('.node', sec);
     const wrap = $('.chain-wrap', sec);
     const fill = $('.chain__fill', sec);
-    gsap.fromTo($$('.w', title), { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.06, ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 30%', scrub: 0.6 } });
+    gsap.fromTo($$('.w', title), { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: blur(0), stagger: 0.06, ease: 'power2.out',
+      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 30%', scrub: scrub(0.6) } });
     if (lg) {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, onUpdate: (s) => wrap.classList.toggle('is-live', s.progress > 0.9) } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6), onUpdate: (s) => wrap.classList.toggle('is-live', s.progress > 0.9) } });
       tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: nodes.length - 1 }, 0.5);
       nodes.forEach((n, i) => {
         const at = 0.5 + i;
         const d = $('.node__detail', n);
         tl.fromTo($('.node__dot b', n), { scale: 0 }, { scale: 1, duration: 0.22, ease: 'back.out(3)' }, at - 0.05)
           .fromTo($('.node__label', n), { opacity: 0.28 }, { opacity: 1, duration: 0.22 }, at - 0.05)
-          .fromTo(d, { opacity: 0, y: 28, filter: blur(8) }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, at);
+          .fromTo(d, { opacity: 0, y: 28, filter: blur(8) }, { opacity: 1, y: 0, filter: blur(0), duration: 0.3, ease: 'power2.out' }, at);
         if (i < nodes.length - 1) {
-          tl.fromTo(d, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -20, filter: blur(8), duration: 0.25, ease: 'power2.in', immediateRender: false }, at + 0.7);
+          tl.fromTo(d, { opacity: 1, y: 0, filter: blur(0) }, { opacity: 0, y: -20, filter: blur(8), duration: 0.25, ease: 'power2.in', immediateRender: false }, at + 0.7);
         }
       });
       tl.to({}, { duration: 0.7 });
     } else {
-      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: $('.chain', sec), start: 'top 70%', end: 'bottom 60%', scrub: 0.5 } });
+      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: $('.chain', sec), start: 'top 70%', end: 'bottom 60%', scrub: scrub(0.5) } });
       nodes.forEach((n) => {
         gsap.fromTo(n, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: n, start: 'top 88%' } });
         gsap.fromTo($('.node__dot b', n), { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', scrollTrigger: { trigger: n, start: 'top 65%', toggleActions: 'play none none reverse' } });
@@ -2202,11 +2217,11 @@ void main(){
     gsap.set(strips[0], { yPercent: -10 * +Y[0][2] });
     gsap.set(strips[1], { yPercent: -10 * +Y[0][3] });
     setActive(0);
-    const tl = gsap.timeline({ onUpdate: () => setActive(clamp(Math.floor(tl.time() + 0.02), 0, items.length - 1)), scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    const tl = gsap.timeline({ onUpdate: () => setActive(clamp(Math.floor(tl.time() + 0.02), 0, items.length - 1)), scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6) } });
     tl.to({}, { duration: 0.4 }, 0);
     for (let k = 1; k < items.length; k++) {
-      tl.fromTo(items[k - 1], { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -40, filter: blur(10), duration: 0.32, ease: 'power2.in', immediateRender: false }, k - 0.34)
-        .fromTo(items[k], { opacity: 0, y: 40, filter: blur(10) }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.38, ease: 'power2.out' }, k)
+      tl.fromTo(items[k - 1], { opacity: 1, y: 0, filter: blur(0) }, { opacity: 0, y: -40, filter: blur(10), duration: 0.32, ease: 'power2.in', immediateRender: false }, k - 0.34)
+        .fromTo(items[k], { opacity: 0, y: 40, filter: blur(10) }, { opacity: 1, y: 0, filter: blur(0), duration: 0.38, ease: 'power2.out' }, k)
         .to(strips[0], { yPercent: -10 * +Y[k][2], duration: 0.6, ease: 'power3.inOut' }, k - 0.3)
         .to(strips[1], { yPercent: -10 * +Y[k][3], duration: 0.6, ease: 'power3.inOut' }, k - 0.3);
     }
@@ -2220,8 +2235,8 @@ void main(){
     const panels = $$('.panel', sec);
     const navBtns = $$('.work__nav button', sec);
     const introWords = $$('.w', split($('#work-title'), 'words'));
-    gsap.fromTo(introWords, { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.06, ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: 0.6 } });
+    gsap.fromTo(introWords, { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: blur(0), stagger: 0.06, ease: 'power2.out',
+      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: scrub(0.6) } });
     if (lg) {
       const times = [];
       const tl = gsap.timeline({
@@ -2231,7 +2246,7 @@ void main(){
           times.forEach((s, j) => { if (t >= s + 0.5) idx = j; });
           navBtns.forEach((b, j) => b.setAttribute('aria-current', j === idx ? 'true' : 'false'));
         },
-        scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+        scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6), invalidateOnRefresh: true } });
       tl.to({}, { duration: 0.5 });
       for (let k = 1; k < panels.length; k++) {
         const at = tl.duration();
@@ -2270,11 +2285,11 @@ void main(){
     const heads = $$('.project__text > .h2', sec).map((h) => split(h, 'chars'));
     const frame = $('.browser', a);
     if (lg) {
-      gsap.fromTo($$('.project__text > *', a), { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 5%', scrub: 0.6 } });
-      gsap.fromTo(frame, { rotateX: 24, y: 80, scale: 0.9, opacity: 0.2 }, { rotateX: 0, y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 5%', scrub: 0.6 } });
-      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } })
+      gsap.fromTo($$('.project__text > *', a), { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 5%', scrub: scrub(0.6) } });
+      gsap.fromTo(frame, { rotateX: 24, y: 80, scale: 0.9, opacity: 0.2 }, { rotateX: 0, y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 85%', end: 'top 5%', scrub: scrub(0.6) } });
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6), invalidateOnRefresh: true } })
         .add(screens(a).duration(1.9), 0.1)
-        .fromTo($('.project__inner', a), { opacity: 1, yPercent: 0, scale: 1, filter: 'blur(0px)' }, { opacity: 0, yPercent: -8, scale: 0.96, filter: blur(10), duration: 0.6, ease: 'power2.in', immediateRender: false }, 2.3)
+        .fromTo($('.project__inner', a), { opacity: 1, yPercent: 0, scale: 1, filter: blur(0) }, { opacity: 0, yPercent: -8, scale: 0.96, filter: blur(10), duration: 0.6, ease: 'power2.in', immediateRender: false }, 2.3)
         .fromTo(b, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power3.inOut' }, 2.65)
         .fromTo($$('.c', heads[1]), { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, stagger: 0.02, ease: 'power3.out' }, 2.8)
         .fromTo($$('.project__text > :not(.h2)', b), { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.05, duration: 0.55, ease: 'power2.out' }, 2.95)
@@ -2284,10 +2299,10 @@ void main(){
       [a, b].forEach((p) => {
         gsap.fromTo($$('.project__text > *', p), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 80%' } });
       });
-      gsap.fromTo(frame, { rotateX: 20, y: 40, opacity: 0.3 }, { rotateX: 0, y: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: frame, start: 'top 95%', end: 'top 55%', scrub: 0.5 } });
+      gsap.fromTo(frame, { rotateX: 20, y: 40, opacity: 0.3 }, { rotateX: 0, y: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: frame, start: 'top 95%', end: 'top 55%', scrub: scrub(0.5) } });
       const st = screens(a);
       st.scrollTrigger = null;
-      ScrollTrigger.create({ trigger: frame, start: 'top 55%', end: 'bottom top', scrub: 0.5, animation: st });
+      ScrollTrigger.create({ trigger: frame, start: 'top 55%', end: 'bottom top', scrub: scrub(0.5), animation: st });
       VIZ.clusters(b, { scrollTrigger: { trigger: $('.project__visual', b), start: 'top 82%' } });
     }
   }
@@ -2302,17 +2317,17 @@ void main(){
       steps.forEach((s, j) => s.setAttribute('aria-current', j === idx ? 'true' : 'false'));
     };
     const words = $$('.w', split($('.research__title', sec), 'words'));
-    gsap.fromTo(words, { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.06, ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: 0.6 } });
+    gsap.fromTo(words, { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: blur(0), stagger: 0.06, ease: 'power2.out',
+      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: scrub(0.6) } });
     gsap.fromTo([$('.research__kind', sec), $('.research__text', sec), $('.lab', sec)], { y: 30, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 70%', end: lg ? 'top 0%' : 'top 25%', scrub: 0.6 } });
+      scrollTrigger: { trigger: sec, start: 'top 70%', end: lg ? 'top 0%' : 'top 25%', scrub: scrub(0.6) } });
     setP(0);
     if (lg) {
-      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6) } })
         .to(proxy, { p: 1, duration: 6, ease: 'none', onUpdate: () => setP(proxy.p) })
         .to({}, { duration: 0.6 });
     } else {
-      gsap.to(proxy, { p: 1, ease: 'none', onUpdate: () => setP(proxy.p), scrollTrigger: { trigger: $('.loop', sec), start: 'top 70%', end: 'bottom 60%', scrub: 0.5 } });
+      gsap.to(proxy, { p: 1, ease: 'none', onUpdate: () => setP(proxy.p), scrollTrigger: { trigger: $('.loop', sec), start: 'top 70%', end: 'bottom 60%', scrub: scrub(0.5) } });
     }
     return () => { Lab.set(1); steps.forEach((s) => s.removeAttribute('aria-current')); };
   }
@@ -2322,10 +2337,10 @@ void main(){
     const title = split($('.arch__title', sec), 'words');
     const layers = $$('.layer', sec);
     const fill = $('.arch__fill', sec), packet = $('.arch__packet', sec), track = $('.arch__track', sec);
-    gsap.fromTo($$('.w', title), { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.05, ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: 0.6 } });
+    gsap.fromTo($$('.w', title), { yPercent: 60, opacity: 0, filter: blur(8) }, { yPercent: 0, opacity: 1, filter: blur(0), stagger: 0.05, ease: 'power2.out',
+      scrollTrigger: { trigger: sec, start: 'top 80%', end: lg ? 'top 5%' : 'top 35%', scrub: scrub(0.6) } });
     if (lg) {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6), invalidateOnRefresh: true } });
       const n = layers.length;
       gsap.set(fill, { scaleY: 0 });
       gsap.set(packet, { y: 0 });
@@ -2339,18 +2354,18 @@ void main(){
         }
         tl.fromTo($('.layer__dot b', l), { scale: 0 }, { scale: 1, duration: 0.22, ease: 'back.out(3)' }, cur - 0.05)
           .fromTo($('.layer__name', l), { opacity: 0.3 }, { opacity: 1, duration: 0.22 }, cur - 0.05)
-          .fromTo(d, { opacity: 0, y: 26, filter: blur(8) }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power2.out' }, cur);
+          .fromTo(d, { opacity: 0, y: 26, filter: blur(8) }, { opacity: 1, y: 0, filter: blur(0), duration: 0.3, ease: 'power2.out' }, cur);
         if (code) {
           tl.fromTo($$('.fork li', d), { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, stagger: 0.3 }, cur + 0.6);
         }
         if (i < n - 1) {
-          tl.fromTo(d, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -20, filter: blur(8), duration: 0.25, ease: 'power2.in', immediateRender: false }, cur + dwell - 0.3);
+          tl.fromTo(d, { opacity: 1, y: 0, filter: blur(0) }, { opacity: 0, y: -20, filter: blur(8), duration: 0.25, ease: 'power2.in', immediateRender: false }, cur + dwell - 0.3);
         }
         cur += dwell;
       });
       tl.to({}, { duration: 0.5 }, cur - 0.5);
     } else {
-      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: $('.arch__layers', sec), start: 'top 70%', end: 'bottom 60%', scrub: 0.5 } });
+      gsap.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: $('.arch__layers', sec), start: 'top 70%', end: 'bottom 60%', scrub: scrub(0.5) } });
       layers.forEach((l) => {
         gsap.fromTo(l, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: l, start: 'top 88%' } });
         gsap.fromTo($('.layer__dot b', l), { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', scrollTrigger: { trigger: l, start: 'top 65%', toggleActions: 'play none none reverse' } });
@@ -2363,7 +2378,7 @@ void main(){
     const sSky = $('#beyond-sky'), sSwim = $('#beyond-swim'), sC = $('#contact');
     const ss = (x) => x * x * (3 - 2 * x);
     let r = null;
-    const measure = () => { r = { a: docTop(sSky), w: docTop(sSwim), c: docTop(sC), vh: window.innerHeight }; };
+    const measure = () => { r = { a: docTop(sSky), w: docTop(sSwim), c: docTop(sC), vh: sky.clientHeight }; };
     const update = () => {
       if (!r) measure();
       const y = window.scrollY, vh = r.vh;
@@ -2392,13 +2407,13 @@ void main(){
     const sky = $('#beyond-sky'), swim = $('#beyond-swim');
     [sky, swim].forEach((sec) => {
       const chars = $$('.c', split($('.beyond__title', sec), 'chars'));
-      gsap.fromTo(chars, { yPercent: 80, opacity: 0, filter: blur(10) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', stagger: 0.03, ease: 'power3.out',
-        scrollTrigger: { trigger: sec, start: 'top 55%', end: 'top 0%', scrub: 0.6 } });
+      gsap.fromTo(chars, { yPercent: 80, opacity: 0, filter: blur(10) }, { yPercent: 0, opacity: 1, filter: blur(0), stagger: 0.03, ease: 'power3.out',
+        scrollTrigger: { trigger: sec, start: 'top 55%', end: 'top 0%', scrub: scrub(0.6) } });
       gsap.fromTo([$('.beyond__kind', sec), $('.beyond__text', sec)], { y: 24, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, ease: 'power2.out',
-        scrollTrigger: { trigger: sec, start: 'top 25%', end: 'top -35%', scrub: 0.6 } });
+        scrollTrigger: { trigger: sec, start: 'top 25%', end: 'top -35%', scrub: scrub(0.6) } });
     });
-    gsap.fromTo($('.planet--giant', sky), { yPercent: 24, rotate: -5, scale: 0.9 }, { yPercent: -8, rotate: 3, scale: 1.05, ease: 'none', scrollTrigger: { trigger: sky, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
-    gsap.fromTo($('.planet--small', sky), { yPercent: 90, xPercent: 40 }, { yPercent: -130, xPercent: -50, ease: 'none', scrollTrigger: { trigger: sky, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+    gsap.fromTo($('.planet--giant', sky), { yPercent: 24, rotate: -5, scale: 0.9 }, { yPercent: -8, rotate: 3, scale: 1.05, ease: 'none', scrollTrigger: { trigger: sky, start: 'top bottom', end: 'bottom top', scrub: scrub(0.8) } });
+    gsap.fromTo($('.planet--small', sky), { yPercent: 90, xPercent: 40 }, { yPercent: -130, xPercent: -50, ease: 'none', scrollTrigger: { trigger: sky, start: 'top bottom', end: 'bottom top', scrub: scrub(0.8) } });
   }
 
   function buildToolkit() {
@@ -2412,12 +2427,12 @@ void main(){
     const sec = $('#principles');
     const items = $$('.principle', sec);
     const count = $('.principles__count span', sec);
-    gsap.fromTo($('.principle-list', sec), { opacity: 0, y: 60, filter: blur(10) }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 5%', scrub: 0.6 } });
-    const tl = gsap.timeline({ onUpdate: () => { count.textContent = String(clamp(Math.floor(tl.time() + 0.02), 0, items.length - 1) + 1); }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    gsap.fromTo($('.principle-list', sec), { opacity: 0, y: 60, filter: blur(10) }, { opacity: 1, y: 0, filter: blur(0), ease: 'power2.out', scrollTrigger: { trigger: sec, start: 'top 75%', end: 'top 5%', scrub: scrub(0.6) } });
+    const tl = gsap.timeline({ onUpdate: () => { count.textContent = String(clamp(Math.floor(tl.time() + 0.02), 0, items.length - 1) + 1); }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: scrub(0.6) } });
     tl.to({}, { duration: 0.4 }, 0);
     for (let k = 1; k < items.length; k++) {
-      tl.fromTo(items[k - 1], { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -50, filter: blur(12), duration: 0.32, ease: 'power2.in', immediateRender: false }, k - 0.34)
-        .fromTo(items[k], { opacity: 0, y: 50, filter: blur(12) }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.4, ease: 'power2.out' }, k);
+      tl.fromTo(items[k - 1], { opacity: 1, y: 0, filter: blur(0) }, { opacity: 0, y: -50, filter: blur(12), duration: 0.32, ease: 'power2.in', immediateRender: false }, k - 0.34)
+        .fromTo(items[k], { opacity: 0, y: 50, filter: blur(12) }, { opacity: 1, y: 0, filter: blur(0), duration: 0.4, ease: 'power2.out' }, k);
     }
     tl.to({}, { duration: 0.6 }, items.length - 0.6);
   }
@@ -2425,8 +2440,8 @@ void main(){
   function buildClosing() {
     const sec = $('#contact');
     const title = split($('.closing__title', sec), 'chars');
-    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 60%', end: 'bottom bottom', scrub: 0.6 } })
-      .fromTo($$('.c', title), { yPercent: 80, opacity: 0, filter: blur(10) }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 1, stagger: 0.025, ease: 'power3.out' })
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 60%', end: 'bottom bottom', scrub: scrub(0.6) } })
+      .fromTo($$('.c', title), { yPercent: 80, opacity: 0, filter: blur(10) }, { yPercent: 0, opacity: 1, filter: blur(0), duration: 1, stagger: 0.025, ease: 'power3.out' })
       .fromTo($$('.links li, .closing__email', sec), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'power2.out' }, '>-0.2')
       .fromTo($('.credits', sec), { opacity: 0 }, { opacity: 1, duration: 0.45 }, '>-0.1')
       .to({}, { duration: 0.3 });
@@ -2435,7 +2450,7 @@ void main(){
   /* ---------------- Motion bootstrap ---------------- */
   function lenisRaf(time) { if (lenis) lenis.raf(time * 1000); }
   function startLenis() {
-    if (lenis || !window.Lenis || mq('(pointer: coarse)').matches) return;
+    if (lenis || !window.Lenis || touch) return;
     lenis = new window.Lenis({ lerp: 0.09, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(lenisRaf);
@@ -2457,10 +2472,9 @@ void main(){
     mm.add('(prefers-reduced-motion: no-preference)', () => { startLenis(); return () => stopLenis(); });
     mm.add({ lg: LG, sm: SM, reduce: REDUCE }, (ctx) => {
       const { lg, reduce } = ctx.conditions;
-      if (reduce) { root.classList.remove('motion'); Field.setStill(true); Lab.set(1); requestAnimationFrame(() => { Field.measure(); Lab.resize(); }); return; }
+      if (reduce) { root.classList.remove('motion'); Field.setStill(true); Lab.set(1); requestAnimationFrame(Field.measure); return; }
       root.classList.add('motion');
       Field.setStill(false);
-      Night.milky();
       Water.init();
       buildHero();
       buildIntro(lg);
@@ -2476,7 +2490,6 @@ void main(){
       buildClosing();
       const offBackdrops = initBackdrops();
       requestAnimationFrame(() => { ScrollTrigger.refresh(); Field.measure(); });
-      requestAnimationFrame(Lab.resize);
       return () => { offBackdrops(); offResearch(); root.classList.remove('motion'); resetCounters(); };
     });
     ScrollTrigger.addEventListener('refresh', Field.measure);
