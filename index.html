@@ -516,6 +516,86 @@ main{position:relative;z-index:3;overflow-x:clip}
   background:radial-gradient(70% 60% at 18% 78%,rgba(0,22,30,.55),transparent 70%)}
 .beyond--swim .beyond__title,.beyond--swim .beyond__text{text-shadow:0 2px 30px rgba(0,24,32,.45)}
 
+/* ============ FineTyun ============ */
+#projects:focus{outline:none}
+.finetyun .stage{padding-block:calc(var(--hud-h) + 5vh) 7vh}
+.ft-layout{display:grid;align-items:center;gap:3rem;width:100%;max-width:87rem;margin:auto}
+.ft-copy,.ft-demo{min-width:0}
+.ft-kicker{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--signal)}
+.ft-kicker::before{content:"";width:30px;height:2px;background:currentColor}
+.ft-copy h2{margin:.15em 0 .22em;font-size:clamp(3.5rem,min(7.2vw,12vh),7.6rem)}
+.ft-lead{font-size:clamp(1.18rem,2vw,1.95rem);line-height:1.15;letter-spacing:-.032em;font-weight:500}
+.ft-description{margin-top:.8rem;max-width:45ch;font-size:clamp(1rem,1.2vw,1.2rem);line-height:1.48;color:var(--ink-2);text-wrap:pretty}
+.ft-copy .stack{margin-top:1rem;gap:5px 16px}
+.ft-results{margin-top:clamp(1.5rem,4vh,2.75rem);max-width:32rem;padding-top:1.1rem;border-top:1px solid var(--line-2)}
+.ft-results figcaption,.ft-top h3{font-size:clamp(.95rem,1.15vw,1.1rem);font-weight:600;letter-spacing:-.015em}
+.ft-scores{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.6vw,42px);margin-top:1rem}
+.ft-score{color:var(--ink-2);font-size:13px;font-weight:500}
+.ft-score strong{display:block;font-size:clamp(2.1rem,min(3.6vw,6vh),3.5rem);color:var(--ink);letter-spacing:-.045em;line-height:1.1;font-weight:600}
+.ft-score--tuned strong,.ft-score--tuned .ft-dots{color:var(--signal)}
+.ft-dots{margin-top:.75rem;width:100%;display:block}
+.ft-dots svg{width:100%}
+.ft-key{margin-top:.75rem;color:var(--ink-3);font-size:.78rem;line-height:1.4}
+.ft-links{margin-top:clamp(1.5rem,4vh,2.5rem);display:flex;align-items:center;gap:12px clamp(14px,2vw,30px);flex-wrap:wrap}
+.ft-links a{display:inline-flex;align-items:center;gap:.45em;text-decoration:none;font-size:.94rem;font-weight:500;letter-spacing:-.01em}
+.ft-links svg,.ft-switch svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ft-source{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px}
+.ft-source:hover,.ft-source:focus-visible{background:var(--signal)}
+.ft-demo{--inset:clamp(18px,2.4vw,38px);container-type:inline-size;padding:var(--inset);background:#fff;border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 32px 72px -38px rgba(23,26,40,.25),0 4px 10px -6px var(--line)}
+.ft-top,.ft-toolbar,.ft-switch,.ft-models,.ft-verdict{display:flex;align-items:center}
+.ft-top,.ft-toolbar{justify-content:space-between;gap:10px}
+.ft-switch{gap:10px;color:var(--ink-3);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0}
+.ft-switch button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);color:var(--ink)}
+.ft-switch button:hover,.ft-switch button:focus-visible{border-color:var(--signal);color:var(--signal)}
+.ft-switch svg{width:19px;height:19px}
+.ft-prompt{margin:clamp(1rem,3.2vh,2rem) 0;font-size:clamp(1.25rem,1.85vw,1.85rem);font-weight:500;
+  line-height:1.27;letter-spacing:-.03em;text-wrap:balance;min-height:3lh;display:grid;align-items:center}
+.ft-toolbar{border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ft-models{gap:clamp(14px,1.6vw,26px)}
+.ft-models button{font-size:.9rem;font-weight:500;min-height:44px;color:var(--ink-3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ft-models button[aria-pressed="true"]{color:var(--ink);border-color:var(--signal)}
+.ft-models button:hover{color:var(--ink)}
+.ft-verdict{gap:6px;color:#226C52;font-size:13px;font-weight:500}
+.ft-verdict::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ft-verdict.is-miss{color:#A3422D}
+.ft-response{margin:0;display:grid;align-items:center;min-height:calc(8 * 1.65em + 2.5rem);padding:1.25rem 0;
+  font:clamp(.8rem,1.05vw,1rem)/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink-2)}
+.ft-response code{font:inherit;min-width:0}
+.ft-response .key{color:#495262}
+.ft-response .value{color:var(--signal);font-weight:600}
+.ft-response mark{background:#FFF0D6;color:#914A00;border-radius:3px;box-shadow:0 0 0 3px #FFF0D6;font-weight:600}
+.ft-note{padding:1rem 1.15rem;background:#F8F5EF;border-radius:10px;color:#55412A;font-size:clamp(.88rem,1.1vw,1rem);line-height:1.48;text-wrap:pretty;
+  display:grid;align-items:center;min-height:calc(2lh + 2rem)}
+@container (max-width:24rem){
+  .ft-note{min-height:calc(3lh + 2rem)}
+}
+@container (max-width:17rem){
+  .ft-top h3{font-size:.87rem}
+  .ft-note{min-height:calc(4lh + 2rem)}
+}
+html:not(.js) :is(.ft-switch,.ft-models,.ft-key,.ft-dots){display:none}
+@media (min-width:900px){
+  .ft-layout{grid-template-columns:minmax(0,.97fr) minmax(0,1.03fr);gap:7vw}
+}
+@media (max-width:899.98px){
+  .ft-layout{max-width:36rem}
+}
+@media (max-width:480px){
+  .ft-demo{--inset:16px;border-radius:15px}
+  .ft-switch{gap:7px}
+  .ft-models button,.ft-links a{font-size:.84rem}
+  .ft-verdict{font-size:.75rem}
+  .ft-response{font-size:clamp(.68rem,3.1vw,.84rem)}
+  .ft-source{padding-inline:15px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ft-links svg{transition:transform .3s var(--ease)}
+  .ft-links a:hover svg{transform:translate(2px,-2px)}
+  .ft-response code{animation:reveal-plan .28s var(--ease)}
+  @keyframes reveal-plan{from{opacity:.25;transform:translateY(5px)}}
+}
+
 /* ============ Personal research: fine-tuning ============ */
 .research .stage{gap:clamp(1.4rem,4vh,2.8rem)}
 .research__grid{display:grid;gap:2.2rem}
@@ -578,7 +658,7 @@ main{position:relative;z-index:3;overflow-x:clip}
       <li><a href="#work" data-nav><span>05</span>Work</a></li>
       <li><a href="#architecture" data-nav><span>06</span>Inside the MCP platform</a></li>
       <li><a href="#projects" data-nav><span>07</span>Projects</a></li>
-      <li><a href="#research" data-nav><span>08</span>Personal research</a></li>
+      <li><a href="#finetyun" data-nav><span>08</span>FineTyun</a></li>
       <li><a href="#toolkit" data-nav><span>09</span>Toolkit</a></li>
       <li><a href="#principles" data-nav><span>10</span>How I build</a></li>
       <li><a href="#beyond-sky" data-nav><span>11</span>Beyond work</a></li>
@@ -961,7 +1041,8 @@ main{position:relative;z-index:3;overflow-x:clip}
 </section>
 
 <!-- 07 Projects -->
-<section class="scene projects pin-lg" id="projects" tabindex="-1" data-num="07" data-form="5" data-chapter="Projects" style="--len:360" aria-label="Projects">
+<section id="projects" tabindex="-1" data-num="07" aria-label="Projects">
+<div class="scene projects pin-lg" id="project-gallery" data-num="07" data-form="5" data-chapter="Projects" style="--len:360">
   <div class="stage">
     <article class="project project--gitradar" aria-labelledby="p1">
       <div class="project__inner">
@@ -1015,29 +1096,100 @@ main{position:relative;z-index:3;overflow-x:clip}
       </div>
     </article>
   </div>
+</div>
+
+<!-- 08 FineTyun -->
+<article class="scene project finetyun" id="finetyun" tabindex="-1" data-num="08" data-form="11" data-chapter="FineTyun" aria-labelledby="ft-title">
+  <div class="stage">
+    <div class="ft-layout">
+      <div class="ft-copy">
+        <p class="ft-kicker">Featured project</p>
+        <h2 class="display" id="ft-title">FineTyun</h2>
+        <p class="ft-lead">From plain English to a tool call.</p>
+        <p class="ft-description">I fine-tuned a small language model on my MacBook Air to choose a tool and fill in its inputs. It returns a JSON plan for review before anything runs.</p>
+        <ul class="stack" aria-label="Built with"><li>Qwen3-1.7B</li><li>QLoRA</li><li>MLX</li><li>FastAPI</li></ul>
+        <figure class="ft-results">
+          <figcaption>Exact matches on 160 synthetic requests</figcaption>
+          <div class="ft-scores">
+            <div class="ft-score">
+              <span>Base model</span>
+              <strong>49.4%</strong>
+              <span class="sr-only">79 of 160</span>
+              <div class="ft-dots" aria-hidden="true"></div>
+            </div>
+            <div class="ft-score ft-score--tuned">
+              <span>FineTyun · Full run</span>
+              <strong>66.9%</strong>
+              <span class="sr-only">107 of 160</span>
+              <div class="ft-dots" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p class="ft-key">Each dot is one request. Filled dots match the expected answer.</p>
+        </figure>
+        <div class="ft-links">
+          <a class="ft-source" href="https://github.com/nishant32400/FineTyun" target="_blank" rel="noopener" aria-label="View FineTyun on GitHub">View on GitHub
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 15 15 5M5 5h10v10"/></svg>
+          </a>
+          <a class="link" href="https://github.com/nishant32400/FineTyun/blob/main/reports/experiment.md" target="_blank" rel="noopener">Experiment report
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 15 15 5M5 5h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="ft-demo" role="group" aria-label="Compare saved model responses">
+        <div class="ft-top">
+          <h3>Saved examples</h3>
+          <div class="ft-switch">
+            <button type="button" data-ft-step="-1" aria-label="Previous test case"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H4m6-6-6 6 6 6"/></svg></button>
+            <span data-ft-index>1 / 3</span>
+            <button type="button" data-ft-step="1" aria-label="Next test case"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 10h12m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <blockquote class="ft-prompt">“Show me flights leaving Kochi today forecast to run over 25 minutes behind”</blockquote>
+        <div class="ft-toolbar">
+          <div class="ft-models" role="group" aria-label="Choose a model">
+            <button type="button" data-ft-model="base" aria-pressed="false">Base model</button>
+            <button type="button" data-ft-model="full" aria-pressed="true">FineTyun</button>
+          </div>
+          <p class="ft-verdict">Exact match</p>
+        </div>
+        <pre class="ft-response" aria-label="Saved JSON response"><code>{
+  "tool": "search_flights",
+  "arguments": {
+    "origin": "COK",
+    "departure_date": "2027-12-23",
+    "minimum_delay_minutes": 25
+  }
+}</code></pre>
+        <p class="ft-note">FineTyun turned Kochi into COK, the airport code the search tool expects.</p>
+        <p class="sr-only" role="status" data-ft-status></p>
+      </div>
+    </div>
+  </div>
+</article>
 </section>
 
 <!-- 08 Personal research -->
-<section class="scene research pin-lg" id="research" tabindex="-1" data-num="08" data-form="11" data-chapter="Personal research" style="--len:540" aria-labelledby="research-title">
+<section class="scene research pin-lg" id="research" tabindex="-1" data-num="08" data-form="11" data-chapter="FineTyun" style="--len:540" aria-labelledby="research-title">
   <div class="stage">
     <div class="research__grid">
       <div class="research__copy">
-        <p class="research__kind">Personal AI research, in progress</p>
-        <h2 class="research__title" id="research-title">Teaching models to think differently.</h2>
-        <p class="research__text">In my own time, I experiment with supervised fine-tuning in PyTorch and Hugging Face Transformers. I use LoRA and QLoRA to adapt a model, then compare its answers on prompts I kept out of training.</p>
+        <p class="research__kind">Inside FineTyun · Personal research</p>
+        <h2 class="research__title" id="research-title">Did more training help?</h2>
+        <p class="research__text">The short run matched 112 of 160 answers. The full run matched 107, but asked for the right detail in 9 of 32 ambiguous cases, up from 6. I chose it for the API because it had the lowest validation loss.</p>
       </div>
       <figure class="lab">
         <canvas class="lab__canvas" role="img" aria-label="Illustration of fine-tuning: a pretrained model's weights, a dataset that is cleaned and prepared, weights shifting as the model trains, outputs compared on a held-out prompt, and a loop back for another iteration."></canvas>
-        <figcaption class="lab__cap">An illustration of the process, not results</figcaption>
+        <figcaption class="lab__cap">How a small adapter changes the model’s responses</figcaption>
       </figure>
     </div>
     <ol class="loop">
-      <li><span class="loop__name">Base LLM</span><span class="loop__desc">Start from a pretrained language model.</span></li>
-      <li><span class="loop__name">Dataset</span><span class="loop__desc">Gather examples of the behaviour to teach.</span></li>
-      <li><span class="loop__name">Data preparation</span><span class="loop__desc">Clean, filter and format examples consistently.</span></li>
-      <li><span class="loop__name">Fine-tuning</span><span class="loop__desc">Update the model's weights on the prepared data.</span></li>
-      <li><span class="loop__name">Evaluation</span><span class="loop__desc">Compare outputs on prompts held out from training.</span></li>
-      <li><span class="loop__name">Iteration</span><span class="loop__desc">Adjust the data or setup, and train again.</span></li>
+      <li><span class="loop__name">Base model</span><span class="loop__desc">Run 4-bit Qwen3-1.7B locally on Apple Silicon.</span></li>
+      <li><span class="loop__name">Dataset</span><span class="loop__desc">Generate 5,560 examples, including requests with missing details.</span></li>
+      <li><span class="loop__name">Preparation</span><span class="loop__desc">Keep four tools out of training to test unfamiliar requests.</span></li>
+      <li><span class="loop__name">Fine-tuning</span><span class="loop__desc">Train two QLoRA adapters on the same 640 examples.</span></li>
+      <li><span class="loop__name">Evaluation</span><span class="loop__desc">Check the tool, the order of calls and every argument.</span></li>
+      <li><span class="loop__name">Full run</span><span class="loop__desc">Continue the rank-4 adapter through all 5,120 training examples.</span></li>
     </ol>
   </div>
 </section>
@@ -1077,6 +1229,7 @@ main{position:relative;z-index:3;overflow-x:clip}
       <li data-a="llm"><span>Multi-step workflow orchestration</span></li>
       <li data-a="llm"><span>Context engineering</span></li>
       <li data-a="llm ml"><span>PyTorch</span></li>
+      <li data-a="llm ml"><span>Apple MLX</span></li>
       <li data-a="llm ml"><span>Hugging Face Transformers</span></li>
       <li data-a="llm"><span>Supervised fine-tuning (SFT)</span></li>
       <li data-a="llm"><span>PEFT</span></li>
@@ -2027,6 +2180,101 @@ void main(){
     });
   }
 
+  /* ---------------- FineTyun: saved predictions, no inference in the browser ---------------- */
+  function initFineTyun() {
+    const demo = $('.ft-demo');
+    const prompt = $('.ft-prompt', demo), note = $('.ft-note', demo);
+    const verdict = $('.ft-verdict', demo), response = $('.ft-response', demo);
+    const models = $$('[data-ft-model]', demo);
+
+    // One exact-match bit per test ID, in order from 00000 to 00159.
+    // Compare data/test.jsonl with reports/{baseline,full}/test.jsonl in FineTyun.
+    const matches = {
+      base: '1001110111100011001011111010010011110111111010010100100001100111101111000010001100000100001000101100101110011110101010001101111010001010000100110001100010111000',
+      full: '0001011110110001111011111110110111111111111111111000100111001111101111001011101110110111001100111101101001110111101110100111111010110010100110110001101111111000'
+    };
+    const examples = [
+      {
+        id: 99, request: prompt.textContent, highlight: 'origin',
+        base: { tool: 'search_flights', arguments: { origin: 'Kochi', departure_date: '2027-12-23', minimum_delay_minutes: 25 } },
+        full: JSON.parse(response.textContent),
+        baseNote: 'The model sent the city name Kochi. The search tool needs its airport code, COK.',
+        fullNote: note.textContent
+      },
+      {
+        id: 17, request: '“Exchange 4933 INR for another currency”', highlight: 'target',
+        base: { tool: 'convert_currency', arguments: { amount: 4933, source: 'INR', target: 'USD' } },
+        full: { clarify: 'target' },
+        baseNote: 'The model chose US dollars without asking which currency the user wanted.',
+        fullNote: 'FineTyun asks the app to clarify one detail. Which currency does the user want?'
+      },
+      {
+        id: 144, request: '“Book a table at Bay Leaf the day after tomorrow”', highlight: 'party_size',
+        base: { tool: 'reserve_table', arguments: { restaurant: 'Bay Leaf', party_size: 10, booking_date: '2026-03-10' } },
+        full: { tool: 'reserve_table', arguments: { restaurant: 'Bay Leaf', party_size: 4, booking_date: '2026-03-10' } },
+        baseNote: 'The model guessed a table for ten. The user never said how many people would come.',
+        fullNote: 'FineTyun guessed four guests. Both models should have asked, “How many people?”'
+      }
+    ];
+
+    const ns = 'http://www.w3.org/2000/svg';
+    $$('.ft-dots').forEach((grid, index) => {
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 320 50');
+      for (const bit of matches[models[index].dataset.ftModel]) {
+        const i = svg.childElementCount;
+        const dot = document.createElementNS(ns, 'circle');
+        dot.setAttribute('cx', 5 + 10 * (i % 32));
+        dot.setAttribute('cy', 5 + 10 * Math.floor(i / 32));
+        dot.setAttribute('r', '3.5');
+        dot.setAttribute('fill', bit === '1' ? 'currentColor' : 'none');
+        if (bit === '0') dot.setAttribute('stroke', 'var(--line-2)');
+        svg.appendChild(dot);
+      }
+      grid.appendChild(svg);
+    });
+
+    let current = 0, model = 'full';
+    function render(announce = true) {
+      const example = examples[current];
+      const exact = matches[model][example.id] === '1';
+      const counter = `${current + 1} / ${examples.length}`;
+      $('[data-ft-index]', demo).textContent = counter;
+      prompt.textContent = example.request;
+      models.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ftModel === model)));
+      verdict.classList.toggle('is-miss', !exact);
+      verdict.textContent = exact ? 'Exact match' : 'Mismatch';
+      note.textContent = model === 'full' ? example.fullNote : example.baseNote;
+
+      const code = document.createElement('code');
+      const json = JSON.stringify(example[model], null, 2);
+      let field;
+      for (const token of json.split(/("[^"]*":? |"[^"]*"|\d+)/g)) {
+        if (!/^["0-9]/.test(token)) { code.append(token); continue; }
+        const key = token.endsWith(': ');
+        if (key) field = token.slice(1, -3);
+        const highlight = !key && (field === example.highlight || field === 'clarify');
+        const span = document.createElement(highlight ? 'mark' : 'span');
+        if (!highlight) span.className = key ? 'key' : 'value';
+        span.textContent = token;
+        code.appendChild(span);
+      }
+      response.replaceChildren(code);
+      if (!announce) return;
+      $('[data-ft-status]', demo).textContent = `Case ${counter}. ${example.request} ${model === 'full' ? 'FineTyun' : 'Base model'}. ${verdict.textContent}. ${note.textContent}`;
+    }
+    $$('[data-ft-step]', demo).forEach(button => button.addEventListener('click', () => {
+      current = (current + Number(button.dataset.ftStep) + examples.length) % examples.length;
+      render();
+    }));
+    models.forEach(button => button.addEventListener('click', () => {
+      if (model === button.dataset.ftModel) return;
+      model = button.dataset.ftModel;
+      render();
+    }));
+    render(false);
+  }
+
   /* ---------------- Toolkit filter (works without animation) ---------------- */
   function initToolkit() {
     const cloud = $('.cloud');
@@ -2280,7 +2528,7 @@ void main(){
   }
 
   function buildProjects(lg) {
-    const sec = $('#projects');
+    const sec = $('#project-gallery');
     const [a, b] = $$('.project', sec);
     const heads = $$('.project__text > .h2', sec).map((h) => split(h, 'chars'));
     const frame = $('.browser', a);
@@ -2509,6 +2757,7 @@ void main(){
   Night.init();
   Lab.init();
   initHud();
+  initFineTyun();
   initToolkit();
   initContact();
   initMotion();
